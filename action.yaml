@@ -2,11 +2,10 @@ name: 'twisted-gh-hooks'
 description: 'Perform various automated actions'
 author: 'GitHub'
 inputs:
-  repo-token:
-    description: 'The GitHub token used to manage labels'
+  github-token:
+    description: 'GitHub token for API authentication'
     required: false
     default: ${{ github.token }}
-
 
 outputs:
   message:
@@ -47,4 +46,4 @@ runs:
       run: |
         python entrypoint.py
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}

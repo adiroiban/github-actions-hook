@@ -15,5 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     name: A job to say hello
     steps:
-      - uses: actions/checkout@v6
-      - uses: ./
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Run twisted-gh-hooks action for self-testing
+        uses: ./
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
