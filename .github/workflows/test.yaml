@@ -1,0 +1,19 @@
+# Help to self-test the code from this repo.
+name: test
+
+on:
+  push:
+  pull_request:
+
+# See https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  hello_world_job:
+    runs-on: ubuntu-latest
+    name: A job to say hello
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./

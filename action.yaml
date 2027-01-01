@@ -1,0 +1,42 @@
+name: 'twisted-gh-hooks'
+description: 'Perform various automated actions'
+author: 'GitHub'
+inputs:
+  repo-token:
+    description: 'The GitHub token used to manage labels'
+    required: false
+    default: ${{ github.token }}
+
+
+outputs:
+  message:
+    description: 'A message describing the result of the action'
+    value: ${{ steps.result.outputs.message }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set Greeting
+      shell: bash
+      run: echo "Hello $INPUT_WHO_TO_GREET."
+      env:
+        INPUT_WHO_TO_GREET: ${{ inputs.who-to-greet }}
+
+    - name: Set GitHub Path
+      shell: bash
+      run: echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+      env:
+        GITHUB_ACTION_PATH: ${{ github.action_path }}
+
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: 3.14
+        cache: pip
+        cache-dependency-path: |
+          requirements.txt
+
+    - name: Install deps
+      shell: bash
+      run: |
+        python -m pip install -r requirements.txt
