@@ -20,6 +20,8 @@ The App has no webhook enabled and is available only for Twisted org.
 Make sure the app is installed for the targeted repos at https://github.com/organizations/twisted/settings/apps/gh-hooks-actions/installations
 
 Make sure the app private key credentials are available as a secret in the target repository.
+Ex at https://github.com/twisted/github-actions-hook/settings/secrets/actions
+
 
 Development
 -----------
