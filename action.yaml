@@ -41,7 +41,7 @@ runs:
         cat $GITHUB_EVENT_PATH
         python -m pip install --require-hashes -r requirements.txt
 
-    - name: Install deps
+    - name: Run the hook
       shell: bash
       run: |
         python entrypoint.py

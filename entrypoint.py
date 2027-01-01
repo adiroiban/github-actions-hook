@@ -8,11 +8,12 @@ import urllib.request
 
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN")
 event_path = os.environ.get("GITHUB_EVENT_PATH", "")
+API_URL = os.environ.get("GITHUB_API_URL", "https://github.com").rstrip("/")
 
 def github_api(
     endpoint: str, method: str = "GET", data: dict = None
 ):
-    url = f"https://github.com{endpoint.lstrip('/')}"
+    url = f"{API_URL}/{endpoint.lstrip('/')}"
 
     headers = {
         "Accept": "application/vnd.github+json",
@@ -24,6 +25,7 @@ def github_api(
 
     body = json.dumps(data).encode("utf-8") if data is not None else None
 
+    print(f"Requesting URL: {url}")
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
 
     raw = b''
