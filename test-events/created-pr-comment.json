@@ -1,7 +1,7 @@
 {
   "action": "created",
   "issue": {
-    "number": 2,
+    "number": 3,
     "title": "#1 Title of the PR",
     "pull_request": {
       "url": "https://github.com/no/pr/number/here",

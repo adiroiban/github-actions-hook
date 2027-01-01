@@ -23,11 +23,10 @@ runs:
         cache-dependency-path: |
           requirements.txt
 
-    - name: Install deps
+    - name: Debug event
       shell: bash
       run: |
         cat $GITHUB_EVENT_PATH
-        python -m pip install --require-hashes -r requirements.txt
 
     - name: Run the hook
       shell: bash

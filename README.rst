@@ -7,6 +7,23 @@ See docs at https://docs.github.com/en/actions/tutorials/create-actions/create-a
 
 This tries to use stdlib only.
 
+
+Production
+----------
+
+To allow setting the twisted-contributors teams we need a API token that has read access to the organization teams,
+besides the PR read/write permissions.
+
+A GitHub App was created at https://github.com/organizations/twisted/settings/apps/gh-hooks-actions with a private key.
+The App has no webhook enabled and is available only for Twisted org.
+
+Make sure the app is installed for the targeted repos at https://github.com/organizations/twisted/settings/apps/gh-hooks-actions/installations
+
+Make sure the app private key credentials are available as a secret in the target repository.
+
+Development
+-----------
+
 To work on this you will need the GitHub API fine-grained token for repo
 "twisted/github-actions-hook" with the following permissions:
 
@@ -16,4 +33,3 @@ To work on this you will need the GitHub API fine-grained token for repo
 Then use the existing sample files to trigger some requests::
 
     $ GITHUB_EVENT_PATH=test-events/created-pr-comment.json GITHUB_TOKEN=42  python entrypoint.py
-
