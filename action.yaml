@@ -7,10 +7,12 @@ inputs:
     required: false
     default: ${{ github.token }}
 
+
 outputs:
   message:
     description: 'A message describing the result of the action'
     value: ${{ steps.result.outputs.message }}
+
 
 runs:
   using: "composite"
