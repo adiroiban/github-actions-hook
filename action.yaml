@@ -15,18 +15,6 @@ outputs:
 runs:
   using: "composite"
   steps:
-    - name: Set Greeting
-      shell: bash
-      run: echo "Hello $INPUT_WHO_TO_GREET."
-      env:
-        INPUT_WHO_TO_GREET: ${{ inputs.who-to-greet }}
-
-    - name: Set GitHub Path
-      shell: bash
-      run: echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
-      env:
-        GITHUB_ACTION_PATH: ${{ github.action_path }}
-
     - name: Set up Python
       uses: actions/setup-python@v6
       with:
@@ -44,6 +32,6 @@ runs:
     - name: Run the hook
       shell: bash
       run: |
-        python entrypoint.py
+        python "${{ github.action_path }}/entrypoint.py"
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}

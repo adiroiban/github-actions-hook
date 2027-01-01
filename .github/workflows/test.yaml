@@ -3,6 +3,14 @@ name: test
 
 on:
   pull_request:
+  # Trigger on any direct comment, on issue or PR.
+  # There is no other way to filter this since PRs are at the high level just issues.
+  issue_comment:
+    types: [created]
+  # Trigger on pull request review submission: approve / request changes / comment
+  # Does not trigger on individual line comments within a review.
+  pull_request_review:
+    types: [submitted]
 
 # See https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions
 permissions:
@@ -11,7 +19,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     name: test
     steps:
       - name: Checkout repository

@@ -1,0 +1,14 @@
+{
+  "action": "created",
+  "issue": {
+    "number": 42,
+    "title": "#42 Title of the PR",
+    "pull_request": {
+      "url": "https://github.com",
+      "html_url": "https://github.com"
+    }
+  },
+  "comment": {
+    "body": "Looks good to me!"
+  }
+}
