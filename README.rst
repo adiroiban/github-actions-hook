@@ -15,6 +15,7 @@ Note that the actions will run "in the background" and you will not see any stat
 You can view the runs as part of the "Actions" page of each repo.
 Ex https://github.com/twisted/github-actions-hook/actions
 
+It can take about 1 minute for the action to be executed.
 
 To allow setting the twisted-contributors teams we need a API token that has read access to the organization teams,
 besides the PR read/write permissions.
@@ -40,3 +41,5 @@ To work on this you will need the GitHub API fine-grained token for repo
 Then use the existing sample files to trigger some requests::
 
     $ GITHUB_EVENT_PATH=test-events/created-pr-comment.json GITHUB_TOKEN=42  python entrypoint.py
+
+File is formatted with `ruff format entrypoint.py`

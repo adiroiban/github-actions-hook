@@ -1,7 +1,7 @@
-
 """
 This is hardcoded for Twisted review labels management.
 """
+
 import os
 import re
 import json
@@ -10,15 +10,15 @@ import urllib.request
 
 ### available configuration ###
 
-TWISTED_CONTRIBUTORS_TEAM = 'twisted-contributors'
+TWISTED_CONTRIBUTORS_TEAM = "twisted-contributors"
 RE_NEEDS_REVIEW = (
-    r'.*'
-    r'((needs{0,1}[\-_]|please[ \-])review)|'
-    r'(review[ \-]please)'
-    r'.*'
+    r".*"
+    r"((needs{0,1}[\-_]|please[ \-])review)|"
+    r"(review[ \-]please)"
+    r".*"
 )
 
-RE_NEEDS_CHANGES = r'.*needs{0,1}[\-_]changes{0,1}.*'
+RE_NEEDS_CHANGES = r".*needs{0,1}[\-_]changes{0,1}.*"
 
 ### end of configuration ###
 
@@ -28,10 +28,10 @@ API_URL = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
 GITHUB_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "twisted/github-actions-hook")
 
 if not GITHUB_EVENT_PATH:
-  raise RuntimeError(
-      "GITHUB_EVENT_PATH is not set. "
-      "For manual testing you can set it to one of the files from ./test-events/"
-      )
+    raise RuntimeError(
+        "GITHUB_EVENT_PATH is not set. "
+        "For manual testing you can set it to one of the files from ./test-events/"
+    )
 
 if not GITHUB_TOKEN:
     raise RuntimeError(
@@ -62,7 +62,7 @@ def github_api(endpoint: str, method: str = "GET", data: dict = None):
     print(f"{method}: {url}")
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
 
-    raw = b''
+    raw = b""
     try:
         with urllib.request.urlopen(req) as response:
             raw = response.read().decode("utf-8")
@@ -81,15 +81,9 @@ def handle_pr_comment(event):
     review = event.get("review") or {}
     comment = event.get("comment") or {}
     is_pr_comment = (
-        action == "created"
-        and comment
-        and "pull_request" in event.get("issue", {})
+        action == "created" and comment and "pull_request" in event.get("issue", {})
     )
-    is_pr_review = (
-        action == "submitted"
-        and review
-        and "pull_request" in event
-    )
+    is_pr_review = action == "submitted" and review and "pull_request" in event
 
     if not (is_pr_comment or is_pr_review):
         print("Not a PR comment.")
@@ -101,7 +95,6 @@ def handle_pr_comment(event):
     else:
         message = comment["body"]
         number = event["issue"]["number"]
-
 
     if is_needs_review(message):
         set_needs_review(number)
@@ -166,6 +159,7 @@ def set_needs_changes(number: int):
     """
     current_labels = get_labels(number)
     set_labels(number, get_needs_changes_labels(current_labels))
+    remove_review_request(number)
     print("Set to needs-changes")
 
 
@@ -226,15 +220,29 @@ def set_labels(number: int, labels: set):
     github_api(
         f"repos/{GITHUB_REPOSITORY}/issues/{number}/labels",
         method="PUT",
-        data={"labels": list(labels)}
+        data={"labels": list(labels)},
     )
 
 
 def request_review(number: int):
+    """
+    Request the team to review this PR>
+    """
     github_api(
         f"repos/{GITHUB_REPOSITORY}/pulls/{number}/requested_reviewers",
         method="POST",
-        data={"team_reviewers": [TWISTED_CONTRIBUTORS_TEAM]}
+        data={"team_reviewers": [TWISTED_CONTRIBUTORS_TEAM]},
+    )
+
+
+def remove_review_request(number: int):
+    """
+    Remove the review request for the team on this PR.
+    """
+    github_api(
+        f"repos/{GITHUB_REPOSITORY}/pulls/{number}/requested_reviewers",
+        method="DELETE",
+        data={"team_reviewers": [TWISTED_CONTRIBUTORS_TEAM]},
     )
 
 

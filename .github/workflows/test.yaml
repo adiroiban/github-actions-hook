@@ -34,7 +34,7 @@ jobs:
       # The default GITHUB_TOKEN has limited access and can't access the
       # twisted-contributors team members.
       - name: Generate App Token (for org team review requests)
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3
         id: app-token
         with:
           app-id: ${{ vars.GH_HOOKS_APP_ID }}
