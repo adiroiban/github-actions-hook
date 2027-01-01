@@ -16,3 +16,4 @@ To work on this you will need the GitHub API fine-grained token for repo
 Then use the existing sample files to trigger some requests::
 
     $ GITHUB_EVENT_PATH=test-events/created-pr-comment.json GITHUB_TOKEN=42  python entrypoint.py
+
