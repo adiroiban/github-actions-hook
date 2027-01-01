@@ -1,18 +1,52 @@
 
-from curses import raw
+"""
+This is hardcoded for Twisted review labels management.
+"""
 import os
+import re
 import json
 import urllib.error
 import urllib.request
 
+### available configuration ###
 
-GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN")
-event_path = os.environ.get("GITHUB_EVENT_PATH", "")
-API_URL = os.environ.get("GITHUB_API_URL", "https://github.com").rstrip("/")
+TWISTED_CONTRIBUTORS_TEAM = 'twisted-contributors'
+RE_NEEDS_REVIEW = (
+    r'.*'
+    r'((needs{0,1}[\-_]|please[ \-])review)|'
+    r'(review[ \-]please)'
+    r'.*'
+)
 
-def github_api(
-    endpoint: str, method: str = "GET", data: dict = None
-):
+RE_NEEDS_CHANGES = r'.*needs{0,1}[\-_]changes{0,1}.*'
+
+### end of configuration ###
+
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+GITHUB_EVENT_PATH = os.environ.get("GITHUB_EVENT_PATH", "")
+API_URL = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+GITHUB_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "twisted/github-actions-hook")
+
+if not GITHUB_EVENT_PATH:
+  raise RuntimeError(
+      "GITHUB_EVENT_PATH is not set. "
+      "For manual testing you can set it to one of the files from ./test-events/"
+      )
+
+if not GITHUB_TOKEN:
+    raise RuntimeError(
+        "GITHUB_TOKEN is not set. "
+        "For manual testing you can set it to a personal access token."
+    )
+
+with open(GITHUB_EVENT_PATH, "r", encoding="utf-8") as stream:
+    eventData = json.load(stream)
+
+
+def github_api(endpoint: str, method: str = "GET", data: dict = None):
+    """
+    Helper to make a GitHub API request.
+    """
     url = f"{API_URL}/{endpoint.lstrip('/')}"
 
     headers = {
@@ -25,28 +59,183 @@ def github_api(
 
     body = json.dumps(data).encode("utf-8") if data is not None else None
 
-    print(f"Requesting URL: {url}")
+    print(f"{method}: {url}")
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
 
     raw = b''
     try:
         with urllib.request.urlopen(req) as response:
             raw = response.read().decode("utf-8")
-
     except urllib.error.HTTPError as e:
         error_body = e.read().decode("utf-8")
         raise RuntimeError(f"GitHub API Error {e.code}: {error_body}") from e
 
     return json.loads(raw) if raw else None
 
-if not event_path:
-  raise RuntimeError("GITHUB_EVENT_PATH is not set")
 
-with open(event_path, "r", encoding="utf-8") as stream:
-    event_data = json.load(stream)
+def handle_pr_comment(event):
+    """
+    Do the label management for PR reviews.
+    """
+    action = event.get("action", "missing")
+    review = event.get("review") or {}
+    comment = event.get("comment") or {}
+    is_pr_comment = (
+        action == "created"
+        and comment
+        and "pull_request" in event.get("issue", {})
+    )
+    is_pr_review = (
+        action == "submitted"
+        and review
+        and "pull_request" in event
+    )
 
-gh_api_data = github_api("repos/twisted/twisted")
-print(f"GH API:{gh_api_data}")
-print(f"Event Data: {event_data}")
+    if not (is_pr_comment or is_pr_review):
+        print("Not a PR comment.")
+        return
+
+    if is_pr_review:
+        message = review["body"]
+        number = event["pull_request"]["number"]
+    else:
+        message = comment["body"]
+        number = event["issue"]["number"]
 
 
+    if is_needs_review(message):
+        set_needs_review(number)
+        return
+
+    if is_needs_changes(message, review):
+        set_needs_changes(number)
+        return
+
+    if is_pr_review and is_needs_merge(review):
+        set_needs_merge(number)
+        return
+
+    print("Nothing done")
+
+
+def is_needs_changes(message: str, review: dict) -> bool:
+    """
+    Return true if message has the marker for needs changes or is a
+    review indicates a needs changes request.
+    """
+    for line in message.splitlines():
+        if re.match(RE_NEEDS_CHANGES, line, re.IGNORECASE):
+            return True
+    if review.get("state") == "changes_requested":
+        return True
+    return False
+
+
+def is_needs_review(message: str) -> bool:
+    """
+    Return true if message has the marker for needs review.
+    """
+    for line in message.splitlines():
+        if re.match(RE_NEEDS_REVIEW, line, re.IGNORECASE):
+            return True
+    return False
+
+
+def is_needs_merge(review: dict) -> bool:
+    """
+    Return true this is an approved review.
+    """
+    if review.get("state") == "approved":
+        return True
+    return False
+
+
+def set_needs_review(number: int):
+    """
+    Update labels for needs-review state.
+    """
+    current_labels = get_labels(number)
+    set_labels(number, get_needs_review_labels(current_labels))
+    request_review(number)
+    print("Set to needs-review")
+
+
+def set_needs_changes(number: int):
+    """
+    Update labels for needs-changes state.
+    """
+    current_labels = get_labels(number)
+    set_labels(number, get_needs_changes_labels(current_labels))
+    print("Set to needs-changes")
+
+
+def set_needs_merge(number: int):
+    """
+    Update labels for needs-merge state.
+    """
+    current_labels = get_labels(number)
+    set_labels(number, get_needs_merge_labels(current_labels))
+    print("Set to needs-merge")
+
+
+def get_needs_review_labels(current_labels: set) -> set:
+    """
+    Keep existing labels, remove needs-merge or needs-changes and set needs-review.
+    """
+    labels = set(current_labels)
+    labels.discard("needs-merge")
+    labels.discard("needs-changes")
+    labels.add("needs-review")
+    return labels
+
+
+def get_needs_changes_labels(current_labels: set) -> set:
+    """
+    Keep existing labels, remove needs-merge or needs-review and set needs-changes.
+    """
+    labels = set(current_labels)
+    labels.discard("needs-merge")
+    labels.discard("needs-review")
+    labels.add("needs-changes")
+    return labels
+
+
+def get_needs_merge_labels(current_labels: set) -> set:
+    """
+    Keep existing labels, remove needs-changes or needs-review and set needs-merge.
+    """
+    labels = set(current_labels)
+    labels.discard("needs-changes")
+    labels.discard("needs-review")
+    labels.add("needs-merge")
+    return labels
+
+
+def get_labels(number: int) -> set:
+    """
+    Get the labels for a given PR number.
+    """
+    response = github_api(f"repos/{GITHUB_REPOSITORY}/issues/{number}/labels")
+    return {label["name"] for label in response}
+
+
+def set_labels(number: int, labels: set):
+    """
+    Set the labels for a given PR number.
+    """
+    github_api(
+        f"repos/{GITHUB_REPOSITORY}/issues/{number}/labels",
+        method="PUT",
+        data={"labels": list(labels)}
+    )
+
+
+def request_review(number: int):
+    github_api(
+        f"repos/{GITHUB_REPOSITORY}/pulls/{number}/requested_reviewers",
+        method="POST",
+        data={"team_reviewers": [TWISTED_CONTRIBUTORS_TEAM]}
+    )
+
+
+handle_pr_comment(eventData)

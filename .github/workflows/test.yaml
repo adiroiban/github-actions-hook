@@ -2,8 +2,6 @@
 name: test
 
 on:
-  pull_request:
-
   # !!!
   # The events below run in the context of the default branch.
   # This mean that you need to have the code merged in the main branch.

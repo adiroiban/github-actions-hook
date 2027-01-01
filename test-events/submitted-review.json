@@ -2,10 +2,11 @@
   "action": "submitted",
   "review": {
     "state": "approved",
-    "body": "LGTM!"
+    "body": "Set state to 'approved' or 'changes_requested'."
   },
   "pull_request": {
-      "url": "https://github.com",
-      "html_url": "https://github.com"
+    "number": 2,
+    "url": "https://github.com",
+    "html_url": "https://github.com"
   }
 }

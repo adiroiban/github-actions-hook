@@ -1,14 +1,16 @@
 {
   "action": "created",
   "issue": {
-    "number": 42,
-    "title": "#42 Title of the PR",
+    "number": 2,
+    "title": "#1 Title of the PR",
     "pull_request": {
-      "url": "https://github.com",
-      "html_url": "https://github.com"
+      "url": "https://github.com/no/pr/number/here",
+      "html_url": "https://github.com",
+      "diff_url": "https://github.com",
+      "patch_url": "https://github.com"
     }
   },
   "comment": {
-    "body": "Looks good to me!"
+    "body": "Something here\n    needs-review\n    Cheers!"
   }
 }
