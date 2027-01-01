@@ -37,7 +37,7 @@ jobs:
         uses: actions/create-github-app-token@v3
         id: app-token
         with:
-          app-id: ${{ vars.GH_HOOKS_APP_ID }}
+          client-id: ${{ vars.GH_HOOKS_APP_ID }}
           private-key: ${{ secrets.GH_HOOKS_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
 
