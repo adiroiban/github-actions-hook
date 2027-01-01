@@ -3,6 +3,11 @@ name: test
 
 on:
   pull_request:
+
+  # !!!
+  # The events below run in the context of the default branch.
+  # This mean that you need to have the code merged in the main branch.
+
   # Trigger on any direct comment, on issue or PR.
   # There is no other way to filter this since PRs are at the high level just issues.
   issue_comment:
