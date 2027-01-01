@@ -11,6 +11,11 @@ This tries to use stdlib only.
 Production
 ----------
 
+Note that the actions will run "in the background" and you will not see any status as part of the PR.
+You can view the runs as part of the "Actions" page of each repo.
+Ex https://github.com/twisted/github-actions-hook/actions
+
+
 To allow setting the twisted-contributors teams we need a API token that has read access to the organization teams,
 besides the PR read/write permissions.
 
